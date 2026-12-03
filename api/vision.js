@@ -111,7 +111,19 @@ export function createVisionApp({ env = process.env, fetcher = fetch } = {}) {
         body: JSON.stringify({ systemInstruction: { parts: [{ text: prompt }] }, contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: image.toString('base64') } }, { text: JSON.stringify({ title: input.title, bodySite: input.bodySite, description: input.description, symptoms: input.symptoms }) }] }], generationConfig: { responseMimeType: 'application/json', responseJsonSchema, temperature: 0.1, maxOutputTokens: 5000 } }),
         signal: AbortSignal.timeout(45000),
       });
-      if (!response.ok) return fail(res, response.status === 429 ? 429 : 503, response.status === 429 ? 'Gemini free quota reached. No paid fallback is used.' : 'Gemini analysis is unavailable. Check the server key and model setting, then retry this saved photo.');
+      if (!response.ok) {
+        const provider = await response.json().catch(()=>({}));
+        const code = /^[A-Z_]{1,60}$/.test(provider.error?.status || '') ? provider.error.status : 'REQUEST_REJECTED';
+        const message = String(provider.error?.message || '');
+        const hint = /api.key.*(?:not valid|invalid)|API_KEY_INVALID/i.test(message) ? 'The Gemini key was rejected. Replace GEMINI_API_KEY in Vercel.'
+          : response.status === 404 ? 'The selected model is unavailable. Update GEMINI_MODEL in Vercel.'
+          : /schema|generation.?config/i.test(message) ? 'The provider rejected the analysis response schema.'
+          : response.status === 403 ? 'The Gemini key or project does not permit this API request.'
+          : 'Check the Gemini project and model settings.';
+        // Log only status identifiers, never credentials, patient context or provider messages.
+        console.warn('Gemini request rejected', {httpStatus:response.status,code});
+        return fail(res,response.status===429?429:503,response.status===429?'Gemini free quota reached. No paid fallback is used.':`Gemini HTTP ${response.status} (${code}). ${hint}`);
+      }
       const output = await response.json();
       const text = output.candidates?.[0]?.content?.parts?.filter(p => !p.thought && p.text).map(p => p.text).join('');
       let analysis;
