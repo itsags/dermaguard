@@ -1,5 +1,5 @@
 {
   "version": 2,
-  "builds": [{ "src": "backend/api/index.py", "use": "@vercel/python" }],
-  "routes": [{ "src": "/(.*)", "dest": "backend/api/index.py" }, { "src": "/health", "dest": "backend/api/index.py" }]
+  "builds": [{ "src": "api/vision.js", "use": "@vercel/node" }, { "src": "backend/api/index.py", "use": "@vercel/python" }],
+  "routes": [{ "src": "/api/v1/scans/analyze", "dest": "api/vision.js" }, { "src": "/(.*)", "dest": "backend/api/index.py" }]
 }
