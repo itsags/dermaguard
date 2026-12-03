@@ -64,7 +64,7 @@ export function createVisionApp({ env = process.env, fetcher = fetch } = {}) {
     next();
   });
   app.use(express.json({ limit: '5mb' }));
-  app.get('/api/v1/scans/analyze', (_req,res)=>res.json({status:'ok',service:'dermaguard-vision'}));
+  app.get('/api/v1/scans/analyze', (_req,res)=>res.json({status:'ok',service:'dermaguard-vision',analysisConfigured:Boolean(env.GEMINI_API_KEY)}));
   app.post('/api/v1/scans/analyze', async (req, res) => {
     try {
       const token = req.headers.authorization;
