@@ -9,7 +9,7 @@ Install frontend dependencies with `npm ci --prefix frontend` and Express depend
 Set these **server-only Vercel environment variables**:
 
 - `GEMINI_API_KEY`: a Google AI Studio key from the intended free-tier project. Never put this in a `VITE_` variable or frontend file.
-- `GEMINI_MODEL=gemini-3.8-flash` (configurable; provider model availability and quotas apply).
+- `GEMINI_MODEL=gemini-3.5-flash-lite` (configurable; provider model availability and quotas apply).
 - Existing `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 - `ALLOWED_ORIGINS`: comma-separated frontend origins, including the deployed Netlify site.
 
@@ -27,7 +27,7 @@ The Express route accepts `{scanId,imageBase64,presetType,bodySite,title,descrip
 
 Reports contain descriptive image-specific morphology, patient context, review priority, limitations and follow-up guidance. They do not claim confirmed cancer diagnoses, validated risk probabilities or HAM10000 benchmark performance. Gemini is the actual engine; the separately trained one-epoch Keras research model is not run by this endpoint.
 
-Diameter stays null without a physical scale. Single-photo evolution is patient-reported, not a measured change. The optional outline is a Gemini-suggested region, not Grad-CAM, validated segmentation or a heatmap. Context preset buttons fill lesion/site fields and never supply a diagnosis or replace the uploaded image. Browser Capture invokes the camera/file-capture control rather than pretending to capture a preset image.
+Diameter stays null without a physical scale. Single-photo evolution is patient-reported, not a measured change. The optional outline is a Gemini-suggested region, not Grad-CAM, validated segmentation or a heatmap. Capture and condition preset controls are removed. Users upload their own photo and supply the location, description and symptoms. The review overlay appears only after a successful analysis. Temporary provider 502/503/504 failures retry the same Gemini model once; quota failures do not retry or use a paid fallback.
 
 Health Reports displays an individual stored result and patient profile. Print / Save PDF invokes the iframe document print flow with navigation removed. The prior server PDF endpoint remains available for legacy observation records and is not used by the new print button.
 

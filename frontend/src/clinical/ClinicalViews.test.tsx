@@ -6,11 +6,13 @@ import {HealthReportView} from './HealthReportView';
 import type {ClinicalContext} from './types';
 afterEach(cleanup);
 
-test('scan workspace requires an uploaded photo and supports symptom toggles and context presets',()=>{
+test('scan workspace requires an uploaded photo and supports symptom toggles without capture or preset controls',()=>{
  render(<ScanStudioView analyze={vi.fn()} onNavigate={vi.fn()} onScanComplete={vi.fn()}/>);
  expect(screen.getByRole('button',{name:'Evaluate Skin Lesion'})).toBeDisabled();
- fireEvent.click(screen.getByRole('button',{name:'Melanoma'}));
- expect(screen.getByLabelText('Lesion Label')).toHaveValue('Posterior Back Pigmented Lesion');
+ expect(screen.queryByRole('button',{name:'Capture'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Melanoma'})).not.toBeInTheDocument();
+ expect(screen.queryByText('Context presets:')).not.toBeInTheDocument();
+ expect(screen.queryByLabelText('Model-suggested review region')).not.toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'Mild itching'}));
  expect(screen.getByRole('button',{name:/Mild itching/})).toHaveAttribute('aria-pressed','true');
  expect(screen.queryByText('92%')).not.toBeInTheDocument();
